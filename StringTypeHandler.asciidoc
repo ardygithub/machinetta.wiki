@@ -1,0 +1,63 @@
+package jp.co.xxxx.business.xxxx.common.util;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.ibatis.type.BaseTypeHandler;
+import org.apache.ibatis.type.JdbcType;
+
+import java.sql.CallableStatement;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+
+public class StringTypeHandler extends BaseTypeHandler<String> {
+
+    @Override
+    public void setNonNullParameter(PreparedStatement ps, int i, String parameter,
+            JdbcType jdbcType) throws SQLException {
+        ps.setString(i, convertTo(parameter));
+    }
+
+    @Override
+    public String getNullableResult(ResultSet rs, String columnName) throws SQLException {
+        return convertTo(rs.getString(columnName));
+    }
+
+    @Override
+    public String getNullableResult(ResultSet rs, int columnIndex) throws SQLException {
+        return convertTo(rs.getString(columnIndex));
+    }
+
+    @Override
+    public String getNullableResult(CallableStatement cs, int columnIndex)
+            throws SQLException {
+        return convertTo(cs.getString(columnIndex));
+    }
+    /**
+     * 波ダッシュの文字コード変換対処
+     * <p>[概 要] convertTo メソッド。</p>
+     * <p>[詳 細] 波ダッシュの文字コード変換。</p>
+     * <p>[備 考] </p>
+     *
+     * @param str
+     * @return
+     */
+    private String convertTo(String str) {
+
+        if (StringUtils.isEmpty(str)) {
+            return str;
+        }
+
+        char[] charData = str.toCharArray();
+
+        for (int i = 0; i < charData.length; i++) {
+            char byteData = charData[i];
+            // 文字コード変換「～」
+            if (byteData == '\u301c') {
+                charData[i] = '\uff5e';
+            }
+        }
+
+        return new String(charData);
+    }
+}
